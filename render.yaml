@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: primehaven-property
+    runtime: docker
+    dockerfilePath: ./propertyservice/Dockerfile
+    plan: free
+    healthCheckPath: /
