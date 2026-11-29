@@ -1,3 +1,4 @@
+
 package soa.service;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,7 +25,7 @@ public class AuthService {
         this.jwtUtil = jwtUtil;
     }
 
-    // REGISTER
+    // CUSTOMER REGISTRATION
     public User register(User user) {
 
         if (userRepo.existsByEmail(user.getEmail())) {
@@ -35,16 +36,13 @@ public class AuthService {
         user.setPassword(
                 passwordEncoder.encode(user.getPassword()));
 
-        if (user.getRole() == null
-                || user.getRole().isEmpty()) {
-
-            user.setRole("CUSTOMER");
-        }
+        // Public registration always creates CUSTOMER
+        user.setRole("CUSTOMER");
 
         return userRepo.save(user);
     }
 
-    // LOGIN
+    // CUSTOMER / ADMIN LOGIN
     public String login(String email, String password) {
 
         User user = userRepo.findByEmail(email)
@@ -60,7 +58,9 @@ public class AuthService {
                     "Invalid email or password");
         }
 
+        // Generate JWT with userId, email and role
         return jwtUtil.generateToken(
+                user.getUserId(),
                 user.getEmail(),
                 user.getRole());
     }
